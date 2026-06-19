@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1b2a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SA Planer" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Südamerika Companion App V4</title>
+  <style>
+    :root{
+      --bg:#070b12; --night:#090f19; --night2:#111827; --paper:#f4efe6; --card:#fffdf8;
+      --ink:#111827; --muted:#697386; --line:#d8cec0; --brand:#09111f;
+      --green:#334a5f; --brown:#8a5637; --wine:#593246; --gold:#bd8f5b; --aqua:#789fad;
+      --radius:12px; --shadow:0 8px 22px rgba(16,24,40,.10);
+      --safeTop: env(safe-area-inset-top, 0px); --safeBottom: env(safe-area-inset-bottom, 0px);
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;background:var(--bg);font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;color:var(--ink);overscroll-behavior-y:none}
+    body{padding:0 0 calc(58px + var(--safeBottom));font-size:12.8px;line-height:1.24}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .app{width:100%;max-width:480px;margin:0 auto;background:var(--paper);min-height:100vh;overflow-x:hidden}
+    .top{background:linear-gradient(135deg,#07101c 0%,#102136 64%,#183550 100%);color:white;padding:calc(12px + var(--safeTop)) 13px 12px;border-bottom:1px solid rgba(255,255,255,.10)}
+    .titleRow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+    h1{font-size:17px;line-height:1.05;margin:0;letter-spacing:.02em;text-transform:uppercase;max-width:230px}
+    .sub{font-size:11px;color:#c8d2de;margin-top:5px;line-height:1.3;max-width:260px}
+    .pill{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;padding:6px 8px;border-radius:999px;font-size:11px;white-space:nowrap;line-height:1}
+    .status{margin-top:10px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+    .bar{height:6px;border-radius:999px;background:rgba(255,255,255,.13);overflow:hidden}
+    .bar>span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--aqua),var(--gold));transition:width .25s}
+    .tabs{display:none!important}
+    main{padding:7px 7px 14px}
+    .grid{display:grid;grid-template-columns:1fr;gap:8px}
+    @media (min-width:720px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 9px rgba(16,24,40,.04);overflow:hidden;margin:0}
+    .card.dark{background:#0c1523;color:white;border-color:#0c1523}.card.green .head{background:var(--green)}.card.brown .head{background:var(--brown)}.card.wine .head{background:var(--wine)}.card.navy .head{background:var(--brand)}
+    .head{background:var(--brand);color:white;padding:8px 10px}
+    .head h2{font-size:13.2px;margin:0;line-height:1.12}.head p{margin:3px 0 0;color:#d5dde6;font-size:10px;line-height:1.22}
+    .body{padding:8px}.body.tight{padding:7px}
+    .hint{font-size:11px;color:var(--muted);line-height:1.3}.small{font-size:10.5px}.muted{color:var(--muted)}
+    label{display:block;font-size:10.5px;font-weight:800;color:#283244;margin:0 0 4px}
+    input,textarea,select{width:100%;border:1px solid #cbc1b2;background:#fffaf6;border-radius:9px;padding:8px 9px;color:#101827;outline:none;min-height:34px;font-size:13.2px}
+    textarea{min-height:56px;resize:vertical;line-height:1.28}
+    input:focus,textarea:focus,select:focus{border-color:#7d90a3;box-shadow:0 0 0 3px rgba(120,159,173,.16)}
+    .field{margin-bottom:7px}.field:last-child{margin-bottom:0}
+    .cols{display:grid;grid-template-columns:1fr;gap:7px}@media(min-width:540px){.cols.two{grid-template-columns:1fr 1fr}.cols.three{grid-template-columns:repeat(3,1fr)}}
+    .check{display:flex;align-items:center;gap:7px;padding:6px 2px;border-bottom:1px solid rgba(216,208,192,.55)}.check:last-child{border-bottom:0}.check input{width:16px;min-height:16px;height:16px;flex:0 0 16px}.check span{font-size:11.8px;line-height:1.18}.check.done span{text-decoration:line-through;color:var(--muted)}
+    .btn{border:0;border-radius:11px;background:#09111f;color:#fff;padding:8px 10px;font-weight:900;min-height:36px;box-shadow:0 2px 7px rgba(15,27,42,.12);font-size:12.2px}.btn.secondary{background:#ebe2d5;color:#101827;box-shadow:none}.btn.danger{background:#8a5637}.btn.green{background:#334a5f}.btn.wine{background:#593246}.btn.copper{background:#7b4b32}.btn.full{width:100%}.btn:active{transform:translateY(1px)}
+    .actions{display:flex;gap:6px;flex-wrap:wrap}.actions .btn{flex:1 1 auto}
+    .tableWrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:white;-webkit-overflow-scrolling:touch}table{width:100%;border-collapse:collapse;min-width:620px}th,td{padding:7px;border-bottom:1px solid #e5ddce;font-size:11px;text-align:left;vertical-align:top}th{background:#0f1b2a;color:white;font-weight:900}tr:nth-child(even) td{background:#f4efe4}
+    .entry{border:1px solid #e1d7c7;background:#fffaf6;border-radius:12px;padding:8px;margin-bottom:8px}.entry:last-child{margin-bottom:0}.entryTop{display:flex;justify-content:space-between;gap:7px;align-items:flex-start;margin-bottom:7px}.entryTitle{font-weight:900;color:#101827;font-size:13px}.entryMeta{font-size:10.5px;color:var(--muted);margin-top:2px}.x{border:0;border-radius:999px;background:#eadfce;color:#7b3427;width:28px;height:28px;font-weight:900;flex:0 0 28px}
+    .bottomNav{position:fixed;left:50%;right:auto;bottom:0;z-index:50;background:#090f19;border-top:1px solid rgba(255,255,255,.09);padding:4px 6px calc(4px + var(--safeBottom));display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%;max-width:480px;transform:translateX(-50%)}
+    .navBtn{border:0;background:transparent;color:#aeb8c7;font-size:9px;font-weight:800;padding:4px 2px;border-radius:10px;min-height:40px}.navBtn b{display:block;font-size:14px;line-height:1.02;margin-bottom:1px}.navBtn.active{background:#f4efe6;color:#101827}
+    .badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;background:#e9dfce;color:#111827;padding:5px 7px;font-size:10.5px;font-weight:900}.badge.ok{background:#e8eef4;color:#26384d}.badge.warn{background:#f3e1d9;color:#6e2f22}
+    .hero{background:#0c1523;color:white;border-radius:14px;padding:9px 10px;box-shadow:var(--shadow);margin-bottom:7px}.hero h2{margin:0;font-size:14.5px}.hero p{margin:4px 0 0;color:#d1d9e4;font-size:10.8px;line-height:1.25}
+    .quick{display:grid;grid-template-columns:1fr 1fr;gap:6px}.quick .btn{min-height:40px;text-align:left;padding:7px 9px}.moneyTotal{font-size:24px;font-weight:950;letter-spacing:-.04em}.split{display:flex;justify-content:space-between;gap:10px;align-items:center}.empty{padding:12px;border:1px dashed #cfc7b8;border-radius:12px;color:#657084;background:#fffaf6;font-size:12px;text-align:center}.toast{position:fixed;left:50%;bottom:calc(66px + var(--safeBottom));transform:translateX(-50%);background:#0c1523;color:white;padding:8px 10px;border-radius:999px;font-size:10.5px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:80}.toast.show{opacity:1}.installBox{border:1px solid #d8d0c0;border-radius:12px;background:#fffaf6;padding:8px}.chiprow{display:flex;gap:6px;overflow:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}.chip{white-space:nowrap;border:1px solid #d8d0c0;background:#fffaf6;border-radius:999px;padding:6px 8px;font-size:11px;font-weight:800}.chip.active{background:#09111f;color:white;border-color:#09111f}.hidden{display:none!important}
+    .metricGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:7px}.metric{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px}.metric b{display:block;font-size:9.2px;color:var(--muted);margin-bottom:2px;text-transform:uppercase;letter-spacing:.03em}.metric span{display:block;font-size:13.2px;font-weight:950;color:#111827;line-height:1.05;min-height:15px}
+    details{border:1px solid #e0d7c7;border-radius:12px;background:#fffaf6;padding:0;overflow:hidden}summary{list-style:none;cursor:pointer;padding:9px 10px;font-weight:950;font-size:12.5px;color:#111827;display:flex;justify-content:space-between;align-items:center}summary::-webkit-details-marker{display:none}summary:after{content:'+';font-size:18px;line-height:1;color:#8d6d35}details[open] summary:after{content:'−'}details .detailsBody{padding:0 8px 8px}
+    .drawerBackdrop{position:fixed;inset:0;background:rgba(8,17,29,.52);opacity:0;pointer-events:none;transition:.22s;z-index:60}.drawerBackdrop.open{opacity:1;pointer-events:auto}.sideDrawer{position:fixed;top:0;right:0;bottom:0;width:min(84vw,340px);background:#f4efe6;z-index:70;transform:translateX(105%);transition:.25s cubic-bezier(.2,.8,.2,1);box-shadow:-22px 0 50px rgba(0,0,0,.25);padding:calc(12px + var(--safeTop)) 11px calc(18px + var(--safeBottom));overflow:auto}.sideDrawer.open{transform:translateX(0)}.drawerHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}.drawerHead h2{margin:0;font-size:17px}.drawerHead p{margin:3px 0 0;color:var(--muted);font-size:11.5px}.drawerClose{border:0;background:#09111f;color:white;border-radius:11px;width:36px;height:36px;font-size:19px;font-weight:900}.drawerMenu{display:grid;gap:7px}.drawerItem{width:100%;border:1px solid #d8cec0;background:var(--card);color:#111827;border-radius:12px;padding:10px;text-align:left;font-weight:950;display:flex;align-items:center;gap:9px}.drawerItem b{width:26px;height:26px;border-radius:8px;background:#09111f;color:white;display:inline-flex;align-items:center;justify-content:center}.drawerItem.active{border-color:#09111f;background:#fffaf6;box-shadow:0 0 0 2px rgba(15,27,42,.05)}
+
+    .startHero{background:linear-gradient(135deg,#070b12 0%,#101827 58%,#22344a 100%);color:white;border-radius:16px;padding:10px 11px;margin:0 0 7px;box-shadow:var(--shadow)}
+    .startHero h1{margin:0;font-size:15.8px;letter-spacing:.025em;text-transform:uppercase;line-height:1.03;max-width:none}
+    .startHero p{margin:5px 0 0;color:#cbd5e1;font-size:10.6px;line-height:1.22}
+    .homeMenu{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}
+    .homeTile{border:1px solid #d8cec0;background:var(--card);color:#111827;border-radius:12px;padding:8px 8px;min-height:50px;text-align:left;box-shadow:0 2px 7px rgba(16,24,40,.035)}
+    .homeTile b{display:block;font-size:14px;line-height:1;margin-bottom:4px;color:#09111f}.homeTile span{display:block;font-size:11.6px;font-weight:900;line-height:1.05}.homeTile small{display:block;margin-top:2px;font-size:10px;color:#697386;line-height:1.1}
+    .homeTile.dark{background:#0c1523;color:white;border-color:#0c1523}.homeTile.dark b{color:white}.homeTile.dark small{color:#cbd5e1}
+    .storageStats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.storageStat{border:1px solid #e0d7c7;background:#fffaf6;border-radius:12px;padding:8px}.storageStat b{display:block;font-size:9.5px;text-transform:uppercase;color:#697386;margin-bottom:2px}.storageStat span{font-weight:950;color:#111827;font-size:13px}.storageCard .bar{background:#e5ddce;margin-top:7px}.storageCard .bar>span{background:linear-gradient(90deg,var(--aqua),var(--gold))}
+    @media (max-width:380px){main{padding-left:6px;padding-right:6px}.hero h2{font-size:14px}.metricGrid{grid-template-columns:1fr 1fr}.quick{grid-template-columns:1fr 1fr}.head h2{font-size:12.6px}.btn{font-size:11.8px}.navBtn{font-size:8.7px}.navBtn b{font-size:13px}.homeTile{min-height:47px;padding:7px}.homeMenu{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <nav class="tabs" id="tabs"></nav>
+  <main id="screen"></main>
+</div>
+<nav class="bottomNav" id="bottomNav"></nav>
+<div class="drawerBackdrop" id="drawerBackdrop" data-close-menu></div>
+<aside class="sideDrawer" id="sideDrawer" aria-hidden="true">
+  <div class="drawerHead"><div><h2>Mehr</h2><p>Menü rechts. Antippen, fertig.</p></div><button class="drawerClose" data-close-menu>×</button></div>
+  <div class="drawerMenu" id="drawerMenu"></div>
+</aside>
+<div class="toast" id="toast">Gespeichert</div>
+<script>
+const APP_KEY = 'sa-companion-v1';
+const nowISO = () => new Date().toISOString().slice(0,10);
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+const tabs = [
+  ['home','⌂','Start'],['daily','✓','Heute'],['route','⌁','Route'],['money','€','Geld'],['more','☰','Mehr']
+];
+const menuTabs = [
+  ['country','◎','Länder'],['cities','◇','Städte'],['content','▣','Content'],['safe','!','Sicherheit'],['prep','☑','Dokumente & Checks'],['data','⇅','Backup & Daten']
+];
+const primaryTabs = ['home','daily','route','money'];
+const countries = [
+  {name:'Brasilien / Brazil', police:'190', medical:'192', fire:'193', stops:'Rio, Ilha Grande, Paraty, Floripa, Foz, Manaus, Belém, Lençóis, Fortaleza, Natal, Salvador'},
+  {name:'Uruguay / Uruguay', police:'911', medical:'911', fire:'911', stops:'Montevideo, Punta del Este optional'},
+  {name:'Argentinien / Argentina', police:'911/101', medical:'107', fire:'100', stops:'Buenos Aires, Mendoza/Córdoba optional'},
+  {name:'Chile / Chile', police:'133', medical:'131', fire:'132', stops:'Santiago, Valparaíso, San Pedro optional'},
+  {name:'Bolivien / Bolivia', police:'110', medical:'118', fire:'119', stops:'Uyuni, La Paz, Sucre optional'},
+  {name:'Peru / Peru', police:'105', medical:'106', fire:'116', stops:'Cusco, Sacred Valley, Lima'},
+  {name:'Ecuador / Ecuador', police:'911', medical:'911', fire:'911', stops:'Quito, Baños, Cuenca optional'},
+  {name:'Kolumbien / Colombia', police:'123', medical:'123', fire:'119/123', stops:'Bogotá, Medellín, Jardín, Guatapé, Leticia'}
+];
+const phaseDefaults = [
+  ['Phase 1 - Rio de Janeiro','15 Dez - Mitte Jan','Rio de Janeiro','Ankommen, Silvester, Sicherheitssystem, Brasilien-Gefühl'],
+  ['Phase 2 - Costa Verde + Floripa','Mitte Jan - Anfang Feb','Ilha Grande, Paraty, Florianópolis','Strand, Backpacker-Vibe, Floripa als Lebensort testen'],
+  ['Phase 3 - Iguazú - Uruguay - Buenos Aires','Februar','Foz/Iguazú, Montevideo, Buenos Aires','Naturgewalt, Kontrast, Arbeitsblock, Kultur'],
+  ['Phase 4 - Chile - Bolivien - Peru','März','Santiago, Valparaíso, San Pedro, Uyuni, La Paz, Cusco','Anden, Höhe, Uyuni, Cusco, Kultur'],
+  ['Phase 5 - Peru - Ecuador - Kolumbien Start','April','Cusco, Sacred Valley, Lima, Quito, Baños, Bogotá/Medellín','Cusco abschließen, Baños, Kolumbien starten'],
+  ['Phase 6 - Kolumbien intensiv','Mai','Bogotá, Medellín, Jardín, Guatapé, Leticia','Menschen, Content, Business, Medellín, Jardín, Leticia'],
+  ['Phase 7 - Amazonas','Ende Mai - Anfang Juni','Leticia, Boot, Manaus, Belém','Abenteuer, Fluss, Amazonas, Story'],
+  ['Phase 8 - Nordostbrasilien + Abschluss','Juni','Lençóis, Fortaleza/Natal/Pipa, Salvador, Rio optional','Abschluss, Strand, Reflexion, Rückkehr']
+];
+const citySeed = ['Rio de Janeiro','Ilha Grande / Paraty','Florianópolis','Foz do Iguaçu / Iguazú','Montevideo','Buenos Aires','Santiago / Valparaíso','San Pedro / Atacama','Uyuni / La Paz','Cusco / Sacred Valley','Lima','Quito / Baños','Bogotá','Medellín','Jardín / Guatapé','Leticia','Manaus / Belém','Lençóis / Salvador'];
+function checklist(items){return items.map(t=>({text:t,checked:false}))}
+function defaults(){return {
+  meta:{active:'home',selectedCountry:0,lastSaved:''},
+  dashboard:{name:'',startDate:'2026-12-15',startCity:'Rio de Janeiro',plannedEnd:'',duration:'6 Monate',passport:'Türkischer Pass',permit:'Unbefristete deutsche Aufenthaltserlaubnis',insurance:'',emergency1:'',emergency2:'',blood:'',allergies:'',phone:'',currentStay:''},
+  bookings:[{id:uid(),type:'Hinflug',from:'Deutschland',to:'Rio de Janeiro',date:'15. Dezember',link:'',price:'',status:'offen'}],
+  contacts:[{id:uid(),role:'Notfallkontakt Deutschland',name:'',phone:'',note:''},{id:uid(),role:'Versicherung',name:'',phone:'',note:''},{id:uid(),role:'Bank/Karte',name:'',phone:'',note:''}],
+  phases: phaseDefaults.map(p=>({id:uid(),title:p[0],time:p[1],places:p[2],goal:p[3],start:'',end:'',fixed:'',optional:'',bookings:'',budget:'',verdict:'',checks:checklist(['Unterkunft 1-2 Nächte voraus','Transport prüfen','Notrufnummer im Handy','Ausgaben eintragen','Content-Idee festlegen','Wäsche/Technik prüfen','Kontakte speichern','Wochenreview machen'])})),
+  countryLogs: countries.map(c=>({id:uid(),country:c.name,entry:'',exit:'',days:'',stamp:false,sim:'',currency:'',stay:'',clinic:'',embassy:'',safeArea:'',notes:'',checks:checklist(['Notruf speichern','Unterkunft offline','Klinik markieren','Stempel fotografieren','Tagesbudget starten','Kontakte speichern','SIM testen','Land-Fazit schreiben'])})),
+  cityLogs: citySeed.map(c=>({id:uid(),city:c,arrival:'',departure:'',nights:'',stay:'',area:'',price:'',internet:'',clinic:'',daySafety:'',nightSafety:'',cost:'',people:'',work:'',feeling:'',verdict:'',checks:checklist(['Ausgaben übertragen','Content gesichert','Kontakte gespeichert','Unterkunft bewertet','Transport gebucht','Stadtfazit geschrieben'])})),
+  dailyLogs:[{id:uid(),date:nowISO(),city:'',plan:'',expenses:'',content:'',energy:'',mood:'',lesson:'',tomorrow:'',checks:checklist(['Wasser','Backup','Ausgaben','Content','Kontakt nach Hause','Route prüfen'])}],
+  expenses:[],
+  contentIdeas:[],
+  notes:[],
+  checklists:{
+    documents: checklist(['türkischen Pass prüfen','Aufenthaltstitel prüfen','Passkopien machen','Aufenthaltstitel kopieren','Impfpass scannen','Passfotos besorgen','Versicherung abschließen','Notfallkontakte ausdrucken','Dokumente offline speichern','Papiermappe packen','Cloud-Ordner erstellen','Scan auf Ersatzhandy speichern']),
+    moneyTech: checklist(['2 Kreditkarten organisieren','PINs prüfen','Bankapps auf beiden Handys','Sperrnummer notieren','SSD testen','Cloud Backup testen','GoPro Speicher prüfen','Powerbank prüfen','Kabel sortieren','Offline Karten laden','2FA Backup sichern','Passwortmanager prüfen']),
+    travelLife: checklist(['erste Unterkunft Rio buchen','Hinflug buchen','Rucksack Probepacken','Schuhe einlaufen','SIM/eSIM Plan','Verträge prüfen','Post/Behörden klären','Fitnessroutine starten','Portugiesisch Basics','Content Workflow testen','Familie informieren','Notfallseite ausdrucken']),
+    safety: checklist(['nachts keine leeren Straßen','Handy nicht offen an Kreuzungen','bei Raub nicht kämpfen','Pass/Aufenthaltstitel schützen','keine Drogen','keine politischen Menschenmengen','Uber bei Unsicherheit','Unterkunftslage vor Preis','Dating öffentlich starten','schlechtes Bauchgefühl = gehen','Wertsachen getrennt','Content abbrechen, wenn riskant']),
+    techBackup: checklist(['iPhone bereit','Samsung bereit','GoPro bereit','MacBook bereit','SSD formatiert','Cloud Backup läuft','Powerbank geladen','Adapter geprüft','Kabeltasche sortiert','SD Karten frei','Passwörter/2FA sicher','Offline-Dokumente gespeichert']),
+    packing: checklist(['50-55L Rucksack','Daypack','Trailrunning Schuhe','Flip-Flops/Sandalen','5 Shirts','lange leichte Hose','Regenjacke','Reisehandtuch','Drybag','Stirnlampe','Mückenschutz','Reiseapotheke','SSD','Powerbank','Universaladapter','Kabeltasche'])
+  }
+}}
+let state = load();
+function load(){try{const raw=localStorage.getItem(APP_KEY);return raw?JSON.parse(raw):defaults()}catch(e){return defaults()}}
+function save(show=false){state.meta.lastSaved=new Date().toLocaleString('de-DE');localStorage.setItem(APP_KEY, JSON.stringify(state));if(show)showToast('Gespeichert');updateProgress()}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),1100)}
+function pathGet(path){return path.split('.').reduce((o,k)=>o && o[k], state)}
+function pathSet(path,val){const keys=path.split('.');let o=state;for(let i=0;i<keys.length-1;i++){o=o[keys[i]]}o[keys.at(-1)] = val}
+function esc(v){return String(v??'').replace(/[&<>"]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]))}
+function field(path,label,type='text',ph=''){const v=pathGet(path)??'';return `<div class="field"><label>${label}</label><input data-path="${path}" type="${type}" placeholder="${esc(ph)}" value="${esc(v)}"></div>`}
+function area(path,label,ph=''){const v=pathGet(path)??'';return `<div class="field"><label>${label}</label><textarea data-path="${path}" placeholder="${esc(ph)}">${esc(v)}</textarea></div>`}
+function checkbox(path,label){const v=!!pathGet(path);return `<label class="check ${v?'done':''}"><input data-check="${path}" type="checkbox" ${v?'checked':''}><span>${label}</span></label>`}
+function checkList(path){const arr=pathGet(path)||[];return arr.map((x,i)=>checkbox(`${path}.${i}.checked`, esc(x.text))).join('')}
+function sectionCard(color,title,sub,body){return `<section class="card ${color||'navy'}"><div class="head"><h2>${title}</h2>${sub?`<p>${sub}</p>`:''}</div><div class="body">${body}</div></section>`}
+function setActive(tab){state.meta.active=tab;localStorage.setItem(APP_KEY,JSON.stringify(state));render()}
+function renderNav(){const active=state.meta.active||'home';const moreActive=!primaryTabs.includes(active);document.getElementById('tabs').innerHTML='';document.getElementById('bottomNav').innerHTML=tabs.map(([id,ico,name])=>`<button class="navBtn ${(id===active || (id==='more' && moreActive))?'active':''}" data-tab="${id}"><b>${ico}</b>${name}</button>`).join('');document.getElementById('drawerMenu').innerHTML=menuTabs.map(([id,ico,name])=>`<button class="drawerItem ${active===id?'active':''}" data-tab="${id}"><b>${ico}</b><span>${name}</span></button>`).join('')}
+function openMenu(){document.getElementById('drawerBackdrop').classList.add('open');document.getElementById('sideDrawer').classList.add('open');document.getElementById('sideDrawer').setAttribute('aria-hidden','false')}
+function closeMenu(){document.getElementById('drawerBackdrop').classList.remove('open');document.getElementById('sideDrawer').classList.remove('open');document.getElementById('sideDrawer').setAttribute('aria-hidden','true')}
+function progressStats(){let total=0,done=0;function walk(x){if(Array.isArray(x)){x.forEach(walk)}else if(x && typeof x==='object'){if('checked' in x){total++; if(x.checked)done++} Object.values(x).forEach(walk)}}walk(state.checklists);walk(state.phases);walk(state.countryLogs);walk(state.cityLogs);walk(state.dailyLogs);const percent= total?Math.round(done/total*100):0;return {total,done,percent}}
+function storageStats(){const raw=JSON.stringify(state);const bytes=new Blob([raw]).size;const kb=bytes/1024;const quotaKb=5120;const usedPct=Math.min(100,Math.max(1,Math.round(kb/quotaKb*100)));return {kb:kb.toFixed(1),usedPct,items:state.dailyLogs.length+state.expenses.length+state.contentIdeas.length+state.cityLogs.length+state.bookings.length+state.contacts.length}}
+function updateProgress(){const p=progressStats().percent;const bar=document.getElementById('progressBar');const txt=document.getElementById('progressText');if(bar)bar.style.width=p+'%';if(txt)txt.textContent=p+'%';const storage=document.getElementById('storageUsed');const stbar=document.getElementById('storageBar');if(storage||stbar){const s=storageStats();if(storage)storage.textContent=s.usedPct+'%';if(stbar)stbar.style.width=s.usedPct+'%';}}
+function home(){const total=state.expenses.reduce((s,e)=>s+(parseFloat(e.amount)||0),0);const last=state.dailyLogs[0]||{};return `
+  <div class="startHero"><h1>Südamerika Companion</h1><p>Offline-Reiseplaner · lokal · kompakte Startseite</p></div>
+  <div class="homeMenu">
+    <button class="homeTile dark" data-tab="daily"><b>✓</b><span>Heute</span><small>Tageslog ausfüllen</small></button>
+    <button class="homeTile" data-tab="route"><b>⌁</b><span>Route</span><small>Phasen & Orte</small></button>
+    <button class="homeTile" data-tab="money"><b>€</b><span>Geld</span><small>Ausgaben tracken</small></button>
+    <button class="homeTile" data-tab="country"><b>◎</b><span>Länder</span><small>Einreise & Notruf</small></button>
+    <button class="homeTile" data-tab="cities"><b>◇</b><span>Städte</span><small>Stadtlogger</small></button>
+    <button class="homeTile" data-tab="content"><b>▣</b><span>Content</span><small>Ideen & Hooks</small></button>
+    <button class="homeTile" data-tab="safe"><b>!</b><span>Sicherheit</span><small>Notfallkarte</small></button>
+    <button class="homeTile" data-tab="data"><b>⇅</b><span>Backup</span><small>Speicher & Export</small></button>
+  </div>
+  <div class="metricGrid">
+    <div class="metric"><b>Ort</b><span>${esc(last.city || state.dashboard.startCity || 'offen')}</span></div>
+    <div class="metric"><b>Start</b><span>${esc(state.dashboard.startDate || 'offen')}</span></div>
+    <div class="metric"><b>Dauer</b><span>${esc(state.dashboard.duration || '6 Monate')}</span></div>
+    <div class="metric"><b>Ausgaben</b><span>${total.toFixed(0)} €</span></div>
+  </div>
+  <div class="grid">
+    ${sectionCard('navy','Schnellstart / Quick Actions','Direkt eintragen, nicht suchen.',`
+      <div class="quick"><button class="btn" data-action="addDaily">+ Tageslog<br><span class="small">Heute</span></button><button class="btn copper" data-action="addExpense">+ Ausgabe<br><span class="small">Geld</span></button><button class="btn wine" data-action="addContent">+ Content<br><span class="small">Idee</span></button><button class="btn secondary" data-tab="safe">Notfall<br><span class="small">Karte</span></button></div>`)}
+    ${sectionCard('navy','Master-Dashboard / Travel Dashboard','Aufklappen, wenn du Grunddaten ändern willst.',`
+      <details><summary>Reisedaten bearbeiten</summary><div class="detailsBody"><div class="cols two">${field('dashboard.name','Name / Name')}${field('dashboard.startDate','Startdatum / Start date','date')}${field('dashboard.startCity','Startstadt / Start city')}${field('dashboard.plannedEnd','Geplantes Ende / Planned end')}${field('dashboard.duration','Reisedauer / Duration')}${field('dashboard.passport','Pass / Passport')}${field('dashboard.permit','Aufenthaltstitel / Residence permit')}${field('dashboard.insurance','Versicherung / Insurance')}${field('dashboard.emergency1','Notfallkontakt 1 / Emergency contact 1')}${field('dashboard.emergency2','Notfallkontakt 2 / Emergency contact 2')}${field('dashboard.blood','Blutgruppe optional / Blood group optional')}${field('dashboard.allergies','Allergien/Medikamente / Allergies/medicine')}</div></div></details>`)}
+    ${sectionCard('brown','Buchungen & Kontakte','Kompakt auf der Startseite.',`
+      <details><summary>Buchungen öffnen</summary><div class="detailsBody">${state.bookings.map((b,i)=>entry(`Buchung ${i+1}`, b.type||'offen', `<div class="cols two">${field(`bookings.${i}.type`,'Typ / Type')}${field(`bookings.${i}.status`,'Status')}${field(`bookings.${i}.from`,'Von / From')}${field(`bookings.${i}.to`,'Nach / To')}${field(`bookings.${i}.date`,'Datum / Date')}${field(`bookings.${i}.price`,'Preis / Price')}${field(`bookings.${i}.link`,'Nr./Link / Ref/link')}</div>`, 'bookings', i)).join('') || empty('Noch keine Buchungen.')}<button class="btn full secondary" data-action="addBooking">+ Buchung hinzufügen</button></div></details>
+      <div style="height:8px"></div>
+      <details><summary>Kontakte öffnen</summary><div class="detailsBody">${state.contacts.map((c,i)=>entry(c.role||`Kontakt ${i+1}`, c.name||'', `<div class="cols two">${field(`contacts.${i}.role`,'Rolle / Role')}${field(`contacts.${i}.name`,'Name')}${field(`contacts.${i}.phone`,'Telefon / WhatsApp')}${field(`contacts.${i}.note`,'Notiz / Note')}</div>`, 'contacts', i)).join('') || empty('Noch keine Kontakte.')}<button class="btn full secondary" data-action="addContact">+ Kontakt hinzufügen</button></div></details>`)}
+  </div>`}
+function bookingCard(){return sectionCard('brown','Buchungen / Bookings','Alles Fixe sichtbar halten.',`
+  <div id="bookingList">${state.bookings.map((b,i)=>entry(`Buchung ${i+1}`, b.type||'offen', `
+    <div class="cols two">${field(`bookings.${i}.type`,'Typ / Type')}${field(`bookings.${i}.status`,'Status')}${field(`bookings.${i}.from`,'Von / From')}${field(`bookings.${i}.to`,'Nach / To')}${field(`bookings.${i}.date`,'Datum / Date')}${field(`bookings.${i}.price`,'Preis / Price')}${field(`bookings.${i}.link`,'Nr./Link / Ref/link')}</div>`, 'bookings', i)).join('') || empty('Noch keine Buchungen.')}</div>
+  <button class="btn full secondary" data-action="addBooking">+ Buchung hinzufügen</button>`)}
+function contactCard(){return sectionCard('green','Kontaktzentrale / Contact Hub','Notfall, Bank, Versicherung, neue Kontakte.',`
+  ${state.contacts.map((c,i)=>entry(c.role||`Kontakt ${i+1}`, c.name||'', `<div class="cols two">${field(`contacts.${i}.role`,'Rolle / Role')}${field(`contacts.${i}.name`,'Name')}${field(`contacts.${i}.phone`,'Telefon / WhatsApp')}${field(`contacts.${i}.note`,'Notiz / Note')}</div>`, 'contacts', i)).join('') || empty('Noch keine Kontakte.')}
+  <button class="btn full secondary" data-action="addContact">+ Kontakt hinzufügen</button>`)}
+function daily(){return `
+  <div class="hero"><h2>Tageslogger / Daily Logger</h2><p>5 Minuten täglich. Plan, Geld, Content, Energie, Reflexion.</p></div>
+  <div class="actions" style="margin-bottom:12px"><button class="btn" data-action="addDaily">+ Neuer Tag</button><button class="btn secondary" data-action="exportDaily">Tageslogs exportieren</button></div>
+  ${state.dailyLogs.map((d,i)=>entry(d.date||`Tag ${i+1}`, d.city||'Ort offen', `
+    <div class="cols two">${field(`dailyLogs.${i}.date`,'Datum / Date','date')}${field(`dailyLogs.${i}.city`,'Ort / City')}${field(`dailyLogs.${i}.energy`,'Energie 1-10 / Energy')}${field(`dailyLogs.${i}.mood`,'Stimmung / Mood')}</div>
+    ${area(`dailyLogs.${i}.plan`,'Plan heute / Today plan')}
+    <div class="cols two">${area(`dailyLogs.${i}.expenses`,'Ausgaben / Expenses')}${area(`dailyLogs.${i}.content`,'Content / Story')}</div>
+    <div class="grid two"><div>${sectionCard('green','Tages-Check / Daily check','',checkList(`dailyLogs.${i}.checks`))}</div><div>${area(`dailyLogs.${i}.lesson`,'Lektion / Lesson')}${area(`dailyLogs.${i}.tomorrow`,'Morgen / Tomorrow')}</div></div>
+  `, 'dailyLogs', i)).join('') || empty('Noch kein Tageslog.')}`}
+function route(){return `
+  <div class="hero"><h2>Routen-Master / Route Master</h2><p>6 Monate Story-Route. Flexibel, aber nicht chaotisch.</p></div>
+  ${sectionCard('navy','Route Übersicht','Phasen, Zeit, Orte, Ziel.',`<div class="tableWrap"><table><thead><tr><th>Phase</th><th>Zeit</th><th>Route</th><th>Ziel</th></tr></thead><tbody>${state.phases.map(p=>`<tr><td>${esc(p.title)}</td><td>${esc(p.time)}</td><td>${esc(p.places)}</td><td>${esc(p.goal)}</td></tr>`).join('')}</tbody></table></div>`)}
+  <div class="actions" style="margin:12px 0"><button class="btn secondary" data-action="addPhase">+ Phase hinzufügen</button></div>
+  ${state.phases.map((p,i)=>sectionCard(i%2?'green':'navy', esc(p.title), esc(p.time), `
+    <div class="cols two">${field(`phases.${i}.title`,'Phase / Phase')}${field(`phases.${i}.time`,'Zeit / Time')}${field(`phases.${i}.start`,'Start')}${field(`phases.${i}.end`,'Ende / End')}</div>
+    ${area(`phases.${i}.places`,'Route / Places')}${area(`phases.${i}.goal`,'Ziel / Goal')}
+    <div class="cols two">${area(`phases.${i}.fixed`,'Fixe Orte / Fixed places')}${area(`phases.${i}.optional`,'Optionale Orte / Optional places')}${area(`phases.${i}.bookings`,'Buchungen / Bookings')}${area(`phases.${i}.budget`,'Budgetgefühl / Budget feeling')}</div>
+    ${sectionCard('green','Phase-Checkliste / Phase checklist','',checkList(`phases.${i}.checks`))}
+    ${area(`phases.${i}.verdict`,'Phase-Fazit / Phase verdict')}
+  `)).join('')}`}
+function countryScreen(){const idx=Number(state.meta.selectedCountry||0);return `
+  <div class="hero"><h2>Länder / Countries</h2><p>Einreise, SIM, Notruf, Unterkunft, Grenz-Check.</p></div>
+  ${sectionCard('wine','Länderlogger / Country Logger','Land antippen, Daten ausfüllen.',`
+    <div class="chiprow">${countries.map((c,i)=>`<button class="chip ${idx===i?'active':''}" data-country="${i}">${c.name.split('/')[0].trim()}</button>`).join('')}</div>
+    ${countryLog(idx)}
+  `)}`}
+function cityScreen(){return `
+  <div class="hero"><h2>Städte / Cities</h2><p>Unterkunft, Sicherheit, Kosten, Menschen, Content-Faktor.</p></div>
+  <div class="actions" style="margin-bottom:10px"><button class="btn secondary" data-action="addCity">+ Stadtlogger hinzufügen</button></div>
+  ${sectionCard('navy','Stadtlogger / City Logger','Score, Kosten, Sicherheit, Content + Arbeiten.', state.cityLogs.map((c,i)=>cityLog(c,i)).join('') || empty('Noch kein Stadtlogger.'))}`}
+function places(){const idx=Number(state.meta.selectedCountry||0);return `
+  <div class="hero"><h2>Länder & Städte / Countries & Cities</h2><p>Einreise, SIM, Notruf, Unterkunft, Stadtgefühl, Weiterreise.</p></div>
+  ${sectionCard('wine','Länderlogger / Country Logger','Notruf und Grenz-Check pro Land.',`
+    <div class="chiprow">${countries.map((c,i)=>`<button class="chip ${idx===i?'active':''}" data-country="${i}">${c.name.split('/')[0].trim()}</button>`).join('')}</div>
+    ${countryLog(idx)}
+  `)}
+  <div class="actions" style="margin:12px 0"><button class="btn secondary" data-action="addCity">+ Stadtlogger hinzufügen</button></div>
+  ${sectionCard('navy','Stadtlogger / City Logger','Score, Kosten, Sicherheit, Content + Arbeiten.', state.cityLogs.map((c,i)=>cityLog(c,i)).join('') || empty('Noch kein Stadtlogger.'))}`}
+function countryLog(i){const c=countries[i], l=state.countryLogs[i];return `<div class="entry" style="margin-top:12px"><div class="split"><div><div class="entryTitle">${esc(c.name)}</div><div class="entryMeta">Polizei ${c.police} · Ambulanz ${c.medical} · Feuerwehr ${c.fire}</div></div><span class="badge warn">Notruf</span></div>
+  <div class="cols two" style="margin-top:12px">${field(`countryLogs.${i}.entry`,'Einreise / Entry date','date')}${field(`countryLogs.${i}.exit`,'Ausreise / Exit date','date')}${field(`countryLogs.${i}.days`,'Erlaubte Tage / Allowed days')}${checkbox(`countryLogs.${i}.stamp`,'Stempel geprüft / Stamp checked')}${field(`countryLogs.${i}.sim`,'SIM/eSIM')}${field(`countryLogs.${i}.currency`,'Währung/Kurs / Currency/rate')}${field(`countryLogs.${i}.stay`,'Unterkunft 1 / First stay')}${field(`countryLogs.${i}.clinic`,'Klinik markiert / Clinic marked')}${field(`countryLogs.${i}.embassy`,'Botschaft/Konsulat / Embassy')}${field(`countryLogs.${i}.safeArea`,'sichere Gegend / Safe area')}</div>
+  <div class="installBox"><b>Geplante Stopps / Planned stops:</b><br><span class="small">${esc(c.stops)}</span></div>
+  <div style="margin-top:12px">${sectionCard('green','Land-Check / Country check','',checkList(`countryLogs.${i}.checks`))}</div>
+  ${area(`countryLogs.${i}.notes`,'Land-Fazit / Country verdict')}
+</div>`}
+function cityLog(c,i){return entry(c.city||`Stadt ${i+1}`, `${c.arrival||'Ankunft offen'} - ${c.departure||'Abreise offen'}`, `
+  <div class="cols two">${field(`cityLogs.${i}.city`,'Stadt / City')}${field(`cityLogs.${i}.arrival`,'Ankunft / Arrival','date')}${field(`cityLogs.${i}.departure`,'Abreise / Departure','date')}${field(`cityLogs.${i}.nights`,'Nächte / Nights')}${field(`cityLogs.${i}.stay`,'Unterkunft / Stay')}${field(`cityLogs.${i}.area`,'Stadtteil / Area')}${field(`cityLogs.${i}.price`,'Preis/Nacht / Price/night')}${field(`cityLogs.${i}.internet`,'SIM/Internet')}${field(`cityLogs.${i}.clinic`,'Klinik/Apotheke / Clinic/pharmacy')}</div>
+  <div class="cols three">${field(`cityLogs.${i}.daySafety`,'Sicherheit Tag 1-10')}${field(`cityLogs.${i}.nightSafety`,'Sicherheit Nacht 1-10')}${field(`cityLogs.${i}.cost`,'Kosten 1-10')}${field(`cityLogs.${i}.people`,'Menschen 1-10')}${field(`cityLogs.${i}.work`,'Content+Arbeit 1-10')}${field(`cityLogs.${i}.feeling`,'Lebensgefühl 1-10')}</div>
+  ${sectionCard('green','Vor Weiterreise / Before leaving','',checkList(`cityLogs.${i}.checks`))}
+  ${area(`cityLogs.${i}.verdict`,'Stadt-Fazit / City verdict')}
+`, 'cityLogs', i)}
+function money(){const total=state.expenses.reduce((s,e)=>s+(parseFloat(String(e.amount||'').replace(',','.'))||0),0);const byCat={};state.expenses.forEach(e=>{const k=e.category||'Sonstiges';byCat[k]=(byCat[k]||0)+(parseFloat(String(e.amount||'').replace(',','.'))||0)});return `
+  <div class="hero"><h2>Geld-System / Money System</h2><p>Finanzbuch statt Bauchgefühl. Jede Ausgabe kurz rein, jede Woche prüfen.</p></div>
+  <div class="grid two">
+    ${sectionCard('green','Budget-Cockpit','Startbudget, Reserve, Karten.',`<div class="cols two">${field('dashboard.startBudget','Startbudget / Start budget')}${field('dashboard.emergencyReserve','Notfallreserve / Emergency reserve')}${field('dashboard.card1','Karte 1 / Card 1')}${field('dashboard.card2','Karte 2 / Card 2')}${field('dashboard.cashReserve','Bargeldreserve / Cash reserve')}${field('dashboard.pressureScore','Budgetdruck ab Score / Pressure score')}</div>${area('dashboard.saveLever','Sparhebel / Where I can save')}`)}
+    ${sectionCard('brown','Ausgaben gesamt / Total expenses','Nur eingetragene Ausgaben.',`<div class="moneyTotal">${total.toFixed(2)} €</div><div class="small muted">Kategorien: ${Object.entries(byCat).map(([k,v])=>`${esc(k)} ${v.toFixed(0)}€`).join(' · ') || 'leer'}</div><div class="actions" style="margin-top:12px"><button class="btn" data-action="addExpense">+ Ausgabe</button><button class="btn secondary" data-action="exportExpenses">CSV Export</button></div>`)}
+  </div>
+  ${sectionCard('navy','Ausgabenbuch / Expense book','Datum, Land/Stadt, Kategorie, Betrag.', state.expenses.map((e,i)=>entry(e.category||`Ausgabe ${i+1}`, `${e.date||''} ${e.city||''}`, `<div class="cols two">${field(`expenses.${i}.date`,'Datum / Date','date')}${field(`expenses.${i}.city`,'Ort / Place')}${field(`expenses.${i}.category`,'Kategorie / Category')}${field(`expenses.${i}.amount`,'Betrag / Amount','number')}${field(`expenses.${i}.method`,'Zahlung / Payment')}${field(`expenses.${i}.note`,'Notiz / Note')}</div>`, 'expenses', i)).join('') || empty('Noch keine Ausgabe.'))}`}
+function content(){return `
+  <div class="hero"><h2>Content & Business</h2><p>Hooks, Videos, Leads, Fortschritt. Nicht denken - sammeln.</p></div>
+  <div class="actions" style="margin-bottom:12px"><button class="btn wine" data-action="addContent">+ Content-Idee</button><button class="btn secondary" data-action="exportContent">Content exportieren</button></div>
+  ${sectionCard('wine','Content-Board / Content Board','Idee, Format, Hook, Status.', state.contentIdeas.map((c,i)=>entry(c.title||`Idee ${i+1}`, c.status||'offen', `<div class="cols two">${field(`contentIdeas.${i}.date`,'Datum / Date','date')}${field(`contentIdeas.${i}.city`,'Ort / Place')}${field(`contentIdeas.${i}.title`,'Titel / Title')}${field(`contentIdeas.${i}.format`,'Format')}${field(`contentIdeas.${i}.status`,'Status')}${field(`contentIdeas.${i}.business`,'Business-Wert / Lead')}</div>${area(`contentIdeas.${i}.hook`,'Hook / Anfang')}${area(`contentIdeas.${i}.notes`,'Notizen / Notes')}`, 'contentIdeas', i)).join('') || empty('Noch keine Content-Idee.'))}
+  ${sectionCard('green','Wochenreview / Weekly Review','Einmal pro Woche ehrlich prüfen.',`${area('dashboard.weeklyMoney','Geld-Review / Money review')}${area('dashboard.weeklyContent','Content-Review / Content review')}${area('dashboard.weeklyLife','Leben/Reise-Review / Life review')}`)}`}
+function safe(){const idx=Number(state.meta.selectedCountry||0);return `
+  <div class="hero"><h2>Notfall & Behörden / Emergency</h2><p>Kurz, klar, vorzeigbar. Daten offline im Handy und zusätzlich auf Papier.</p></div>
+  ${sectionCard('wine','Behördenkarte / Police & Border Card','Deutsch + Englisch.',`
+    <div class="tableWrap"><table><thead><tr><th>Deutsch</th><th>English</th></tr></thead><tbody>
+      <tr><td>Ich bin Tourist und reise durch Südamerika.</td><td>I am a tourist travelling through South America.</td></tr>
+      <tr><td>Ich reise mit türkischem Reisepass.</td><td>I travel with a Turkish passport.</td></tr>
+      <tr><td>Ich habe eine unbefristete deutsche Aufenthaltserlaubnis.</td><td>I hold a permanent German residence permit.</td></tr>
+      <tr><td>Ich dokumentiere meine Reise privat mit Foto/Video.</td><td>I document my trip privately with photos/videos.</td></tr>
+      <tr><td>Ich arbeite nicht illegal im Land.</td><td>I am not working illegally in the country.</td></tr>
+      <tr><td>Im Notfall bitte meinen Kontakt anrufen.</td><td>In an emergency, please call my contact.</td></tr>
+    </tbody></table></div>
+    <div class="cols two" style="margin-top:12px">${field('dashboard.passNumber','Passnummer / Passport number')}${field('dashboard.permitNumber','Aufenthaltstitel Nummer / Residence permit number')}${field('dashboard.insurance','Versicherung / Insurance')}${field('dashboard.emergency1','Notfallkontakt / Emergency contact')}${field('dashboard.currentStay','Aktuelle Unterkunft / Current accommodation')}${field('dashboard.phone','Telefon/WhatsApp / Phone')}</div>${area('dashboard.currentAddress','Aktuelle Adresse / Current address')}`)}
+  ${sectionCard('brown','Notrufnummern / Emergency Numbers','Bei Einreise lokal nochmal prüfen.',`<div class="tableWrap"><table><thead><tr><th>Land</th><th>Polizei</th><th>Ambulanz</th><th>Feuerwehr</th><th>Route</th></tr></thead><tbody>${countries.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.police}</td><td>${c.medical}</td><td>${c.fire}</td><td>${esc(c.stops)}</td></tr>`).join('')}</tbody></table></div>`)}
+  ${sectionCard('navy','Sicherheits-System / Safety System','Offen bleiben, aber nicht naiv.', checkList('checklists.safety'))}`}
+function prep(){return `
+  <div class="hero"><h2>Checklisten / Checklists</h2><p>Vor Abflug, unterwegs, Technik, Packen. Abhaken statt vergessen.</p></div>
+  <div class="grid two">
+    ${sectionCard('green','Dokumente / Documents','Vor Abflug sauber abhaken.', checkList('checklists.documents'))}
+    ${sectionCard('green','Geld & Technik / Money & Tech','Karten, Backup, Offline-Zugriff.', checkList('checklists.moneyTech'))}
+    ${sectionCard('green','Reise & Alltag / Travel & Life','Start sauber machen.', checkList('checklists.travelLife'))}
+    ${sectionCard('navy','Technik & Backup / Tech & Backup','Content ohne Backup ist verloren.', checkList('checklists.techBackup'))}
+    ${sectionCard('brown','Packliste / Packing List','Leicht, beweglich, nicht überladen.', checkList('checklists.packing'))}
+    ${sectionCard('wine','Eigene Notizen / Own notes','Was fehlt, was rausfliegt.', `${area('dashboard.packingCuts','Was fliegt raus, wenn der Rucksack zu schwer ist?')}${area('dashboard.openShopping','Einkaufsliste offen / Shopping open')}`)}
+  </div>`}
+function data(){const p=progressStats();const st=storageStats();return `
+  <div class="hero"><h2>Backup & Daten</h2><p>Hier kontrollierst du Speicher, Fortschritt und Exporte. Nicht mehr oben im Bild.</p></div>
+  <div class="grid two">
+    ${sectionCard('navy','Speicher & Fortschritt','Lokal auf deinem Gerät. Kein Online-Server.',`<div class="storageCard"><div class="split"><b>Checklisten-Fortschritt</b><b id="progressText">${p.percent}%</b></div><div class="bar"><span id="progressBar" style="width:${p.percent}%"></span></div><div class="storageStats"><div class="storageStat"><b>Erledigt</b><span>${p.done}/${p.total}</span></div><div class="storageStat"><b>Lokale Daten</b><span>${st.kb} KB</span></div><div class="storageStat"><b>Speicher grob</b><span id="storageUsed">${st.usedPct}%</span></div><div class="storageStat"><b>Einträge</b><span>${st.items}</span></div></div><div class="bar" style="margin-top:8px"><span id="storageBar" style="width:${st.usedPct}%"></span></div><p class="hint" style="margin:8px 0 0">Letzte Speicherung: ${esc(state.meta.lastSaved||'noch nicht gespeichert')}</p></div>`)}
+    ${sectionCard('navy','Backup / Export','Regel: einmal pro Woche exportieren und in iCloud/Drive speichern.',`<div class="actions"><button class="btn" data-action="exportJson">JSON Backup</button><button class="btn secondary" data-action="exportExpenses">Ausgaben CSV</button><button class="btn secondary" data-action="exportDaily">Tagebuch JSON</button></div><div class="installBox" style="margin-top:12px"><b>Wichtig:</b><br><span class="small">Diese App speichert lokal auf dem Gerät. Browser löschen = Daten weg. Deshalb regelmäßig JSON exportieren.</span></div>`)}
+    ${sectionCard('green','Import / Wiederherstellen','Altes Backup wieder einspielen.',`<input type="file" id="importFile" accept="application/json"><div class="actions" style="margin-top:12px"><button class="btn green" data-action="importJson">Import starten</button><button class="btn danger" data-action="resetApp">Alles löschen</button></div>`)}
+    ${sectionCard('wine','Als Handy-App nutzen / Use as phone app','Beste Variante: als PWA hosten und zum Home-Bildschirm hinzufügen.',`<div class="installBox"><b>iPhone:</b><br><span class="small">1. App-Link in Safari öffnen<br>2. Teilen-Symbol drücken<br>3. „Zum Home-Bildschirm“ wählen<br>4. Name: SA Planer</span></div><div class="installBox" style="margin-top:10px"><b>Android:</b><br><span class="small">Chrome öffnen · Menü · „App installieren“ oder „Zum Startbildschirm hinzufügen“.</span></div>`)}
+    ${sectionCard('brown','Version','Südamerika Companion App V4',`<p class="hint">Kompakter. Navy/Slate/Kupfer statt Grün. Startseite mit Seiten-Auswahl. Speicher/Fortschritt liegt hier im Backup-Bereich.</p><p class="small muted">Storage-Key: ${APP_KEY} · Layout V4 Compact Slate</p>`)}
+  </div>`}
+function entry(title,meta,body,path,index){return `<div class="entry"><div class="entryTop"><div><div class="entryTitle">${esc(title)}</div><div class="entryMeta">${esc(meta||'')}</div></div>${path?`<button class="x" data-remove="${path}" data-index="${index}">×</button>`:''}</div>${body}</div>`}
+function empty(text){return `<div class="empty">${esc(text)}</div>`}
+function render(){renderNav();const active=state.meta.active||'home';document.getElementById('screen').innerHTML=({home,daily,route,places,country:countryScreen,cities:cityScreen,money,content,safe,prep,data}[active]||home)();updateProgress();}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close-menu]')){closeMenu();return} const tab=e.target.closest('[data-tab]');if(tab){const id=tab.dataset.tab;if(id==='more'){openMenu();return} setActive(id);closeMenu();return} const country=e.target.closest('[data-country]');if(country){state.meta.selectedCountry=Number(country.dataset.country);save();render();return} const rm=e.target.closest('[data-remove]');if(rm){const p=rm.dataset.remove, i=Number(rm.dataset.index); if(confirm('Eintrag löschen?')){pathGet(p).splice(i,1);save();render()}return} const action=e.target.closest('[data-action]'); if(action){handleAction(action.dataset.action);}});
+document.addEventListener('input',e=>{if(e.target.matches('[data-path]')){pathSet(e.target.dataset.path,e.target.value);clearTimeout(window.saveTimer);window.saveTimer=setTimeout(()=>save(false),350)} if(e.target.matches('[data-check]')){pathSet(e.target.dataset.check,e.target.checked);save();render();}});
+function handleAction(a){
+ if(a==='addDaily'){state.dailyLogs.unshift({id:uid(),date:nowISO(),city:'',plan:'',expenses:'',content:'',energy:'',mood:'',lesson:'',tomorrow:'',checks:checklist(['Wasser','Backup','Ausgaben','Content','Kontakt nach Hause','Route prüfen'])});state.meta.active='daily';save();render();}
+ if(a==='addExpense'){state.expenses.unshift({id:uid(),date:nowISO(),city:'',category:'Essen',amount:'',method:'',note:''});state.meta.active='money';save();render();}
+ if(a==='addContent'){state.contentIdeas.unshift({id:uid(),date:nowISO(),city:'',title:'',format:'Reel',hook:'',business:'',status:'offen',notes:''});state.meta.active='content';save();render();}
+ if(a==='addBooking'){state.bookings.push({id:uid(),type:'',from:'',to:'',date:'',link:'',price:'',status:'offen'});save();render();}
+ if(a==='addContact'){state.contacts.push({id:uid(),role:'',name:'',phone:'',note:''});save();render();}
+ if(a==='addCity'){state.cityLogs.unshift({id:uid(),city:'Neue Stadt',arrival:'',departure:'',nights:'',stay:'',area:'',price:'',internet:'',clinic:'',daySafety:'',nightSafety:'',cost:'',people:'',work:'',feeling:'',verdict:'',checks:checklist(['Ausgaben übertragen','Content gesichert','Kontakte gespeichert','Unterkunft bewertet','Transport gebucht','Stadtfazit geschrieben'])});save();render();}
+ if(a==='addPhase'){state.phases.push({id:uid(),title:'Neue Phase',time:'',places:'',goal:'',start:'',end:'',fixed:'',optional:'',bookings:'',budget:'',verdict:'',checks:checklist(['Unterkunft 1-2 Nächte voraus','Transport prüfen','Notrufnummer im Handy','Ausgaben eintragen','Content-Idee festlegen','Wäsche/Technik prüfen','Kontakte speichern','Wochenreview machen'])});save();render();}
+ if(a==='exportJson')download('suedamerika-companion-backup.json',JSON.stringify(state,null,2),'application/json');
+ if(a==='exportDaily')download('suedamerika-tageslogs.json',JSON.stringify(state.dailyLogs,null,2),'application/json');
+ if(a==='exportContent')download('suedamerika-content.json',JSON.stringify(state.contentIdeas,null,2),'application/json');
+ if(a==='exportExpenses')exportExpenses();
+ if(a==='importJson')importJson();
+ if(a==='resetApp'){if(confirm('Wirklich ALLES in der App löschen? Vorher Backup machen.')){localStorage.removeItem(APP_KEY);state=defaults();save();render();}}
+}
+function download(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('Export erstellt')}
+function exportExpenses(){const rows=[['date','city','category','amount','method','note'],...state.expenses.map(e=>[e.date,e.city,e.category,e.amount,e.method,e.note])];const csv=rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');download('suedamerika-ausgaben.csv',csv,'text/csv')}
+function importJson(){const f=document.getElementById('importFile')?.files?.[0];if(!f){alert('Bitte JSON-Datei auswählen.');return}const r=new FileReader();r.onload=()=>{try{const obj=JSON.parse(r.result);if(!obj.dashboard||!obj.meta)throw new Error('Ungültige Datei');state=obj;save();render();alert('Import fertig.')}catch(e){alert('Import fehlgeschlagen: '+e.message)}};r.readAsText(f)}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+render();
+</script>
+</body>
+</html>
